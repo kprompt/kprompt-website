@@ -2154,7 +2154,7 @@ kprompt "scale api to 3"`,
             "OpenAI",
             "openai",
             "KPROMPT_OPENAI_API_KEY / OPENAI_API_KEY",
-            "gpt-4o-mini",
+            "gpt-6-luna",
           ],
           [
             "Anthropic",
@@ -2166,13 +2166,13 @@ kprompt "scale api to 3"`,
             "Google Gemini",
             "gemini",
             "KPROMPT_GEMINI_API_KEY / GEMINI_API_KEY / GOOGLE_API_KEY",
-            "gemini-3.6-flash",
+            "gemini-3.8-flash",
           ],
           [
             "Groq",
             "groq",
             "KPROMPT_GROQ_API_KEY / GROQ_API_KEY",
-            "llama-3.3-70b-versatile",
+            "openai/gpt-oss-120b",
           ],
           [
             "xAI (Grok)",
@@ -2196,7 +2196,7 @@ kprompt "scale api to 3"`,
             "DeepSeek",
             "deepseek",
             "KPROMPT_DEEPSEEK_API_KEY / DEEPSEEK_API_KEY",
-            "deepseek-chat",
+            "deepseek-v4-flash",
           ],
           [
             "Moonshot (Kimi K3)",
@@ -2214,13 +2214,13 @@ kprompt "scale api to 3"`,
             "OpenRouter",
             "openrouter",
             "KPROMPT_OPENROUTER_API_KEY / OPENROUTER_API_KEY",
-            "openai/gpt-4o-mini",
+            "openai/gpt-6-luna",
           ],
           [
             "Together",
             "together",
             "KPROMPT_TOGETHER_API_KEY / TOGETHER_API_KEY",
-            "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+            "zai-org/GLM-5.3-Flash",
           ],
           [
             "Fireworks",
@@ -2264,7 +2264,7 @@ kprompt "scale api to 3"`,
         type: "code",
         code: `export KPROMPT_GEMINI_API_KEY=...
 kprompt config set provider gemini
-kprompt config set model gemini-3.6-flash   # current GA Flash`,
+kprompt config set model gemini-3.8-flash   # current GA Flash`,
       },
       {
         type: "table",
@@ -2276,7 +2276,7 @@ kprompt config set model gemini-3.6-flash   # current GA Flash`,
           ],
           [
             "404 model no longer available to new users",
-            "Use a current model id (e.g. gemini-3.1-flash-lite / gemini-3.5-flash) — older gemini-2.5-flash-lite may be closed to new keys",
+            "Use a current model id (e.g. gemini-3.5-flash-lite / gemini-3.8-flash) — older gemini-2.5-flash-lite may be closed to new keys",
           ],
           [
             "Works in CLI, Team /run fails",
@@ -2323,7 +2323,7 @@ export KPROMPT_ANTHROPIC_API_KEY=sk-ant-...
 kprompt --provider anthropic "explain why api is crashing"
 
 export KPROMPT_GEMINI_API_KEY=...
-kprompt --provider gemini --model gemini-3.6-flash "deploy redis"
+kprompt --provider gemini --model gemini-3.8-flash "deploy redis"
 
 export KPROMPT_XAI_API_KEY=...
 kprompt --provider xai "explain why api is crashlooping"
@@ -2355,7 +2355,7 @@ kprompt --provider azure --model my-gpt4o-deploy "list services"
 # or any OpenAI-compatible gateway
 export KPROMPT_OPENAI_API_KEY=...
 export KPROMPT_OPENAI_BASE_URL=https://gateway.example/v1
-kprompt --provider openai-compatible --model gpt-4o-mini "list services"`,
+kprompt --provider openai-compatible --model gpt-6-luna "list services"`,
       },
       {
         type: "h2",
@@ -2367,7 +2367,7 @@ kprompt --provider openai-compatible --model gpt-4o-mini "list services"`,
         code: `provider: ollama
 model: llama3.2
 # provider: gemini
-# model: gemini-3.6-flash
+# model: gemini-3.8-flash
 # base_url: https://api.groq.com/openai/v1   # optional override
 namespace: default`,
       },
