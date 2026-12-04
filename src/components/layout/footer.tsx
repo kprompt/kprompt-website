@@ -35,10 +35,8 @@ const FOOTER_COLUMNS: FooterColumn[] = [
       { href: "/docs/agent", label: "Observe agent" },
       { href: "/docs/demo", label: "Demo ($0 Observe)" },
       { href: "/docs/install", label: "Install" },
-      { href: "/billing", label: "Pricing" },
       { href: "/docs", label: "Docs" },
       { href: "/blog", label: "Blog" },
-      { href: SITE.app, label: "App", external: true },
     ],
   },
   {

@@ -95,5 +95,5 @@
 - https://kprompt.ai/blog/kubernetes-safety-plan-approve
 - https://kprompt.ai/blog/kubernetes-llm-providers-byok
 
-## Optional Team app
-- https://app.kprompt.ai — early; CLI stays free; nothing to buy as a public signup product today.
+## Optional Team (self-hosted only)
+- https://kprompt.ai/docs/team — Team is self-hosted only: no hosted service, no billing. Companies run kprompt-api in their own infrastructure; not generally available yet. CLI stays free.

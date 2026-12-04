@@ -70,6 +70,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        // Team is self-hosted only (ADR-0027): no pricing / hosted billing page.
+        source: "/billing",
+        destination: "/docs/team",
+        permanent: true,
+      },
+      {
         source: "/documentation",
         destination: "/docs",
         permanent: true,

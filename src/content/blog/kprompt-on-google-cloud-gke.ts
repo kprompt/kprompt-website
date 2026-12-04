@@ -261,7 +261,7 @@ kprompt agent run -n payments --emit-initial --analyze --fetch-logs --heuristic`
       items: [
         "Not a Google Cloud Marketplace app or managed “kprompt on GCP” control plane",
         "Not a GKE / Anthos cluster provisioner",
-        "Not uploading kubeconfigs to api.kprompt.ai",
+        "Not uploading kubeconfigs to any Team API",
         "Not native Vertex SDK parity (AI Studio Gemini or OpenAI-compat gateway today)",
         "Not silent remediations from the in-cluster agent",
       ],

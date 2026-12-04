@@ -244,9 +244,9 @@ export function buildLlmsFullText(): string {
   }
 
   sections.push(
-    "## Optional Team app",
+    "## Optional Team (self-hosted only)",
     "",
-    `${SITE.app} — early; CLI stays free; nothing to buy as a public signup product today.`,
+    `${SITE.url}/docs/team — Team is self-hosted only: no hosted service, no billing. Companies run kprompt-api in their own infrastructure; not generally available yet. CLI stays free.`,
     ""
   );
 

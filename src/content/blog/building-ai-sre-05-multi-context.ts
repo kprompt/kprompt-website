@@ -134,7 +134,7 @@ kprompt --contexts staging,prod --approve-each-context "scale api to 3"
       {
         type: "ul",
         items: [
-          "Not uploading kubeconfigs to api.kprompt.ai or app.kprompt.ai",
+          "Not uploading kubeconfigs to a Team API or Team app",
           "Not a hosted live multi-cluster browser (Lens/Headlamp clone)",
           "Not silent --approve across every context in the file",
           "Not an always-on in-cluster multi-cluster agent",

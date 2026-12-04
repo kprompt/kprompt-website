@@ -35,8 +35,6 @@ export const SITE = {
   email: "hello@kprompt.ai",
   /** Runnable kind demos for the Observe agent. */
   examples: "https://github.com/kprompt/kprompt-examples",
-  /** Team web surface (authenticated). */
-  app: "https://app.kprompt.ai",
   docs: "/docs",
   /**
    * Primary get-started CTA — IC-001 magic-moment ($0) first.
@@ -79,10 +77,8 @@ export const SITE = {
 
 export const NAV_LINKS = [
   { href: "/docs", label: "Docs" },
-  { href: "/billing", label: "Pricing" },
   { href: "/blog", label: "Blog" },
   { href: "/team", label: "Team" },
-  { href: SITE.app, label: "App", external: true },
 ] as const;
 
 export const INSTALL_STEPS = [

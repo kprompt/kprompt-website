@@ -92,7 +92,7 @@ const post: BlogPost = {
           "Discover: read-only scan of Services / Deployments for known dependency signals",
           "Inject: relevant facts filtered into AgentContext when incident text mentions the key or infra failure patterns",
           "Backends: file by default; ConfigMap in-cluster (Helm agent.memoryBackend=configmap)",
-          "Privacy: never uploaded to api.kprompt.ai by default",
+          "Privacy: never uploaded to any Team API by default",
         ],
       },
       {

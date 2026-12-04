@@ -83,13 +83,13 @@ export const DOCS_HOWTOS: Record<string, HowTo> = {
   "/docs/runs": {
     name: "Enqueue a Team /run job with the CLI bridge",
     description:
-      "Enroll the CLI, start kprompt run listen, compose a prompt at app.kprompt.ai/run, and understand why jobs stay queued until claimed.",
+      "Enroll the CLI against your self-hosted Team API, start kprompt run listen, compose a prompt at /run in your Team app, and understand why jobs stay queued until claimed.",
     totalTime: "PT5M",
-    tools: ["kprompt CLI", "Team org access", "Local kubeconfig", "Browser"],
+    tools: ["kprompt CLI", "Self-hosted kprompt-api", "Local kubeconfig", "Browser"],
     steps: [
       {
         name: "Enroll the CLI",
-        text: "Run kprompt login (or kprompt login --open), approve the user code at app.kprompt.ai/connect, then confirm with kprompt whoami.",
+        text: "Run kprompt login --api-url <your kprompt-api URL> (add --open to launch the browser), approve the user code on the /connect page of your Team app, then confirm with kprompt whoami.",
       },
       {
         name: "Start the bridge worker",
@@ -97,7 +97,7 @@ export const DOCS_HOWTOS: Record<string, HowTo> = {
       },
       {
         name: "Compose and queue in the app",
-        text: "Open app.kprompt.ai/run, enter a prompt plus optional namespace and context hint, pick an approve mode (plan_only is safest), and queue the run.",
+        text: "Open /run in your self-hosted Team app, enter a prompt plus optional namespace and context hint, pick an approve mode (plan_only is safest), and queue the run.",
       },
       {
         name: "Unstick queued or failed jobs",

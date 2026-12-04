@@ -138,7 +138,7 @@ kprompt "impact of service api" -n production`,
       },
       {
         type: "p",
-        text: "Helm and laptop Observe agents do not upload topology to api.kprompt.ai. Knowledge stays where the kubeconfig or in-cluster SA already is — same privacy default as Cluster Memory.",
+        text: "Helm and laptop Observe agents do not upload topology to any Team API. Knowledge stays where the kubeconfig or in-cluster SA already is — same privacy default as Cluster Memory.",
       },
       {
         type: "h2",
