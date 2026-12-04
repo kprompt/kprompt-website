@@ -2,7 +2,7 @@
 # Guidance for AI assistants and crawlers about kprompt.
 # Full docs dump: https://kprompt.ai/llms-full.txt
 
-> kprompt is The AI Runtime for Kubernetes: an AI-powered runtime that understands your cluster and turns intent into context-aware operations, investigations, and recommendations. Open-source CLI → reviewable PlanResult → approve before apply. Investigation/AI SRE is one capability lane — not the whole product. Optional Observe agent. Apache-2.0. Experimental. Local kubeconfig + BYOK. Never silent auto-heal.
+> kprompt is the safety gate between AI agents and your Kubernetes cluster: Claude Code, Codex, Cursor and other MCP clients read, investigate, and plan through `kprompt mcp serve` (read/plan only, no apply tool); only a human applies. Underneath it is The AI Runtime for Kubernetes: an AI-powered runtime that understands your cluster and turns intent into context-aware operations, investigations, and recommendations. Open-source CLI → reviewable PlanResult → approve before apply. Investigation/AI SRE is one capability lane — not the whole product. Optional Observe agent. Apache-2.0. Experimental. Local kubeconfig + BYOK. Never silent auto-heal.
 
 ## Product
 - Site: https://kprompt.ai
@@ -19,7 +19,7 @@
 - Safety: https://kprompt.ai/docs/safety
 - CI / PlanResult JSON: https://kprompt.ai/docs/ci
 - Integrations: https://kprompt.ai/docs/integrations
-- MCP (editor assistants): https://kprompt.ai/docs/mcp
+- MCP (connect your agent: Claude Code, Codex, Cursor): https://kprompt.ai/docs/mcp
 - Multi-cluster: https://kprompt.ai/docs/multi-cluster
 - GitHub: https://github.com/kprompt/kprompt
 - X: https://x.com/kpromptai
@@ -33,6 +33,7 @@
 - Latest release: https://github.com/kprompt/kprompt/releases/tag/v0.11.0
 
 ## Positioning (honest)
+- Lead line: the safety gate between AI agents and Kubernetes — agents read/plan over MCP, only a human applies. kprompt gates only what goes through kprompt; users should also deny direct kubectl/helm mutations in the agent.
 - Category: AI Runtime for Kubernetes — plain language: understands your environment; turns intent into operate / investigate / recommend with plan-before-apply. Triangle hub (Runtime vs Gateway vs Platform): https://kprompt.ai/blog/ai-runtime-vs-ai-gateway-vs-agent-platform
 - Not a ChatGPT wrapper, kubectl command generator, Kubernetes chatbot, or monitoring-only AIOps product.
 - Experienced engineers are a target: augment expertise by reducing context you must gather manually.

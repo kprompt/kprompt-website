@@ -51,7 +51,11 @@ export function JsonLd() {
         "@type": "SoftwareApplication",
         "@id": `${SITE.url}/#software`,
         name: "kprompt",
-        alternateName: ["kprompt CLI", "The AI Runtime for Kubernetes"],
+        alternateName: [
+          "kprompt CLI",
+          "The safety gate between AI agents and Kubernetes",
+          "The AI Runtime for Kubernetes",
+        ],
         applicationCategory: "DeveloperApplication",
         applicationSubCategory: "AI Runtime for Kubernetes",
         operatingSystem: "macOS, Linux, Windows",

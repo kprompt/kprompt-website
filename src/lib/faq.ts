@@ -14,8 +14,14 @@ export const FAQ: FaqEntry[] = [
   {
     question: "What is kprompt?",
     answer:
-      "kprompt is The AI Runtime for Kubernetes — an open-source CLI (and optional Observe agent) that turns natural-language intent into a reviewable PlanResult before any cluster mutation. Install from https://kprompt.ai (curl or Homebrew). It is not ChatGPT-for-kubectl, not silent auto-heal, and not a replacement for kubectl or K9s.",
+      "kprompt is the safety gate between AI agents and your Kubernetes cluster. Agents like Claude Code, Codex, and Cursor connect over a read/plan-only MCP server: they read, investigate, and plan, and only a human applies. Underneath it is The AI Runtime for Kubernetes — an open-source CLI (and optional Observe agent) that turns natural-language intent into a reviewable PlanResult before any cluster mutation. Install from https://kprompt.ai (curl or Homebrew). It is not ChatGPT-for-kubectl, not silent auto-heal, and not a replacement for kubectl or K9s.",
     more: { label: "Install", href: "/docs/install" },
+  },
+  {
+    question: "My agent can already run kubectl. Why add kprompt?",
+    answer:
+      "Because a shell gives the agent no contract. Through kprompt the agent gets read, investigate, and plan tools; a change comes back as a typed PlanResult with actions, diff, risk, and blast radius, and wipe-class intents are hard-denied. There is no apply tool over MCP — you apply in your own terminal. kprompt only gates what goes through kprompt, so also deny direct kubectl/helm mutations in your agent and prefer a read-only kubeconfig for it.",
+    more: { label: "Connect your agent", href: "/docs/mcp" },
   },
   {
     question: "Who develops and maintains kprompt?",

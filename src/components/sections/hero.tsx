@@ -31,18 +31,20 @@ export function Hero() {
             {SITE.tagline}
           </p>
           <h1 className="mt-4 font-heading text-4xl font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl md:leading-[1.05]">
-            Tell Kubernetes what to do.
+            Let agents near your cluster. Not past the plan.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            An AI-powered runtime that understands your cluster — operate on
-            intent, investigate with evidence, and keep an always-on{" "}
+            Claude Code, Codex, and Cursor connect to kprompt over MCP. They
+            read, investigate, and plan — every change comes back as a typed
+            PlanResult with risk and blast radius, and only you apply it. The
+            same contract runs in the CLI and in an optional{" "}
             <a
               href="#agent"
               className="font-medium text-foreground underline-offset-4 hover:underline"
             >
               Observe agent
-            </a>{" "}
-            watching namespaces without silent mutate. Plan before apply.
+            </a>
+            .
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -54,16 +56,16 @@ export function Hero() {
               <ArrowRight className="size-4" />
             </a>
             <a
-              href="#agent"
+              href="/docs/mcp"
               className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
             >
-              Observe agent
+              Connect your agent
             </a>
             <a
-              href="/docs/agent"
+              href="#agent"
               className={cn(buttonVariants({ variant: "ghost", size: "lg" }))}
             >
-              Agent docs
+              Observe agent
             </a>
             <a
               href={SITE.github}

@@ -45,7 +45,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: "kprompt.ai — The AI Runtime for Kubernetes",
+    default: "kprompt.ai — The safety gate between AI agents and Kubernetes",
     template: "%s · kprompt.ai",
   },
   description: SITE.description,
@@ -58,6 +58,10 @@ export const metadata: Metadata = {
   keywords: [
     "Kubernetes",
     "AI Runtime",
+    "AI agents",
+    "MCP",
+    "Claude Code",
+    "agent guardrails",
     "AI SRE",
     "natural language",
     "kubectl",
@@ -76,13 +80,13 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE.url,
     siteName: SITE.name,
-    title: "kprompt.ai — The AI Runtime for Kubernetes",
+    title: "kprompt.ai — The safety gate between AI agents and Kubernetes",
     description: SITE.description,
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "kprompt" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "kprompt.ai — The AI Runtime for Kubernetes",
+    title: "kprompt.ai — The safety gate between AI agents and Kubernetes",
     description: SITE.description,
     images: ["/og.png"],
   },

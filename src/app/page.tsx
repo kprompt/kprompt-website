@@ -15,7 +15,7 @@ import { FAQ } from "@/lib/faq";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "kprompt.ai — The AI Runtime for Kubernetes",
+    absolute: "kprompt.ai — The safety gate between AI agents and Kubernetes",
   },
   description: SITE.description,
   alternates: {
