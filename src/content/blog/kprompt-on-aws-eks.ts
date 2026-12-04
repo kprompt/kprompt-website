@@ -269,7 +269,7 @@ kprompt agent run -n payments --emit-initial --analyze --fetch-logs --heuristic`
       items: [
         "Not an AWS Marketplace app or managed “kprompt on AWS” control plane",
         "Not an EKS / ECS / Fargate provisioner",
-        "Not uploading kubeconfigs to api.kprompt.ai",
+        "Not uploading kubeconfigs to any Team API",
         "Not a native Bedrock SDK preset (openai-compatible gateway only, until P-008)",
         "Not reading AWS Secrets Manager for LLM keys by default — env / K8s Secret",
         "Not silent remediations from the in-cluster agent",

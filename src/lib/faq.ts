@@ -146,7 +146,7 @@ export const FAQ: FaqEntry[] = [
   {
     question: "Is kprompt free and open source?",
     answer:
-      "Yes. The CLI is Apache-2.0 licensed on GitHub and stays free. There is an optional Team surface for organisations that already have access, but there is nothing to buy as a public signup product today.",
+      "Yes. The CLI is Apache-2.0 licensed on GitHub and stays free. Optional Team (org policy, audit, shared keys) is self-hosted only: companies run kprompt-api in their own infrastructure (not generally available yet). There is no hosted service, no billing, and nothing to buy.",
     more: { label: "Install the CLI", href: "/docs/install" },
   },
 ];

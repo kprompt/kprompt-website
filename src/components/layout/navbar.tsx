@@ -7,11 +7,9 @@ import { usePathname } from "next/navigation";
 import {
   ArrowRight,
   BookOpen,
-  LayoutDashboard,
   Menu,
   Newspaper,
   Search,
-  Tag,
   Users,
   X,
 } from "lucide-react";
@@ -30,18 +28,14 @@ const SearchCommand = dynamic(() =>
 
 const NAV_ICONS = {
   Docs: BookOpen,
-  Pricing: Tag,
   Blog: Newspaper,
   Team: Users,
-  App: LayoutDashboard,
 } as const;
 
 const NAV_BLURBS: Record<(typeof NAV_LINKS)[number]["label"], string> = {
   Docs: "Install, commands, safety, CI",
-  Pricing: "CLI is free forever — BYOK",
   Blog: "Updates and notes from the team",
   Team: "People building kprompt",
-  App: "Team console at app.kprompt.ai",
 };
 
 function isExternal(link: (typeof NAV_LINKS)[number]) {
@@ -408,18 +402,6 @@ export function Navbar({
               >
                 <GithubIcon className="size-4" />
                 GitHub
-              </a>
-              <a
-                href={SITE.app}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(
-                  buttonVariants({ variant: "outline" }),
-                  "h-11 w-full justify-center"
-                )}
-                onClick={closeMenu}
-              >
-                App
               </a>
               <Link
                 href={SITE.getStarted}

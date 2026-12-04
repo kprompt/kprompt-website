@@ -507,18 +507,18 @@ kprompt "show gitops sync status"`,
       },
       {
         type: "h2",
-        text: "5. Optional Team enrollment",
+        text: "5. Optional Team enrollment (self-hosted)",
       },
       {
         type: "code",
-        code: `kprompt login --open
+        code: `kprompt login --api-url https://kprompt-api.example.internal --open
 kprompt whoami
 kprompt policy pull
 kprompt policy`,
       },
       {
         type: "p",
-        text: "Free CLI behavior is unchanged until you enroll. Login issues a Team kp_… token for orgs that already have access — not a public signup or LLM-key purchase. App /run jobs also need kprompt run listen — see App runs & CLI bridge.",
+        text: "Free CLI behavior is unchanged until you enroll. Team is self-hosted only: login talks to the kprompt-api your company runs and issues a kp_… token — there is no hosted Team, public signup, or purchase. App /run jobs also need kprompt run listen — see App runs & CLI bridge.",
         links: [
           { label: "Team enrollment", href: "/docs/team" },
           { label: "App runs & CLI bridge", href: "/docs/runs" },
@@ -807,7 +807,7 @@ kprompt dash
       {
         type: "ul",
         items: [
-          "Not a hosted multi-tenant dashboard on app.kprompt.ai",
+          "Not a hosted multi-tenant dashboard",
           "Not in-browser mutate / apply",
           "Not a full CRD / RBAC / Helm explorer",
           "Not Lens or Headlamp parity",
@@ -896,7 +896,7 @@ kprompt --contexts staging,prod --approve-each-context "scale api to 3"`,
       {
         type: "ul",
         items: [
-          "Not uploading kubeconfigs to api.kprompt.ai or app.kprompt.ai",
+          "Not uploading kubeconfigs to a Team API or Team app",
           "Not a hosted live multi-cluster browser (Lens/Headlamp clone)",
           "Not silent --approve across every context",
           "Not an always-on in-cluster multi-cluster agent",
@@ -1459,13 +1459,17 @@ kprompt "show service dependency graph"`,
     ],
   },
   team: {
-    title: "Team enrollment",
+    title: "Team (self-hosted)",
     description:
-      "Optional CLI login for org policy sync and audit push. Free CLI stays free; enrollment does not change behavior until you enroll.",
+      "Team is self-hosted only: your company runs kprompt-api in its own infrastructure and the CLI enrolls against it for org policy sync and audit push. No hosted service, no billing. Free CLI stays free.",
     blocks: [
       {
         type: "p",
-        text: "Team enrollment is opt-in. Until you run kprompt login, the CLI behaves as Free: local safety only, no control-plane calls. There is no public buy/signup CTA on this site — enrollment is for orgs that already have Team access.",
+        text: "Team is self-hosted only. kprompt does not run a hosted Team service and there is nothing to buy or sign up for. A company that wants Team runs kprompt-api (with Postgres) and, optionally, the kprompt-app web UI inside its own infrastructure, then points the CLI at it. Until you run kprompt login, the CLI behaves as Free: local safety only, no Team API calls.",
+      },
+      {
+        type: "p",
+        text: "Availability: the Team server (kprompt-api) and web UI (kprompt-app) are not publicly released yet, so Team is not generally available. Everything else on this site — plans, investigate, the MCP agent gate, the Observe agent — works without it.",
       },
       {
         type: "h2",
@@ -1473,14 +1477,14 @@ kprompt "show service dependency graph"`,
       },
       {
         type: "code",
-        code: `kprompt login            # device code → approve at app.kprompt.ai/connect
-kprompt login --open     # also open the browser
+        code: `kprompt login --api-url https://kprompt-api.example.internal   # device code → approve in your Team app
+kprompt login --open     # also open the browser (uses KPROMPT_API_URL or the saved URL)
 kprompt whoami           # org + member
 kprompt logout           # revoke token + clear credentials/policy`,
       },
       {
         type: "p",
-        text: "The kp_… token is stored only in ~/.kprompt/credentials.yaml (mode 0600), never in config.yaml. Override the API with KPROMPT_API_URL / KPROMPT_API_TOKEN when needed.",
+        text: "There is no default Team API URL: it comes from --api-url, KPROMPT_API_URL, or the api_url saved by kprompt login. Without one, Team commands explain how to point at your self-hosted API. The kp_… token is stored only in ~/.kprompt/credentials.yaml (mode 0600), never in config.yaml; KPROMPT_API_TOKEN overrides it.",
       },
       {
         type: "h2",
@@ -1488,7 +1492,7 @@ kprompt logout           # revoke token + clear credentials/policy`,
       },
       {
         type: "p",
-        text: "Prompts composed at app.kprompt.ai/run stay queued until an enrolled laptop runs kprompt run listen. The control plane never holds kubeconfig. Full walkthrough: App runs & CLI bridge.",
+        text: "Prompts composed at /run in your self-hosted Team app stay queued until an enrolled laptop runs kprompt run listen. The Team API never holds kubeconfig. Full walkthrough: App runs & CLI bridge.",
         links: [{ label: "App runs & CLI bridge", href: "/docs/runs" }],
       },
       {
@@ -1535,11 +1539,11 @@ kprompt policy           # show cached policy`,
   runs: {
     title: "App runs & CLI bridge",
     description:
-      "How app.kprompt.ai/run works: device login, Connect CLI, kprompt run listen, why jobs stay queued, approve modes, and troubleshooting. No cluster credentials in the control plane.",
+      "How /run in a self-hosted Team app works: device login, Connect CLI, kprompt run listen, why jobs stay queued, approve modes, and troubleshooting. No cluster credentials in the Team API.",
     blocks: [
       {
         type: "p",
-        text: "Team /run lets you compose a prompt in the browser. Execution always happens on an enrolled laptop with local kubeconfig — never inside api.kprompt.ai. If nobody is running kprompt run listen, the job stays queued forever. That is intentional (ADR-0021), not a hang.",
+        text: "Team /run lets you compose a prompt in the browser of your self-hosted Team app (Team is self-hosted only; there is no hosted kprompt app). Execution always happens on an enrolled laptop with local kubeconfig — never inside the Team API. If nobody is running kprompt run listen, the job stays queued forever. That is intentional (ADR-0021), not a hang.",
       },
       {
         type: "h2",
@@ -1549,7 +1553,7 @@ kprompt policy           # show cached policy`,
       {
         type: "code",
         caption: "Browser compose → queue → local bridge → PlanResult",
-        code: `You (browser)     app.kprompt.ai/run     →  POST /v1/runs  (status: queued)
+        code: `You (browser)     <your Team app>/run    →  POST /v1/runs  (status: queued)
 Laptop bridge     kprompt run listen     →  POST /v1/runs/claim
                   local plan pipeline    →  kubeconfig stays on the laptop
                   POST /v1/runs/{id}/result  →  app shows plan / awaiting_approve`,
@@ -1573,15 +1577,15 @@ Laptop bridge     kprompt run listen     →  POST /v1/runs/claim
       },
       {
         type: "code",
-        code: `kprompt login            # prints a user code + Connect URL
+        code: `kprompt login --api-url https://kprompt-api.example.internal   # prints a user code + Connect URL
 kprompt login --open     # also opens the browser
 kprompt whoami           # confirm org + member`,
       },
       {
         type: "ul",
         items: [
-          "CLI shows a short user code (for example WXYZ-ABCD) and a URL under app.kprompt.ai/connect",
-          "Sign in to the Team app in the browser if needed",
+          "CLI shows a short user code (for example WXYZ-ABCD) and the /connect URL of your self-hosted Team app",
+          "Sign in to your Team app in the browser if needed",
           "Open Connect CLI, enter or confirm the user code, Approve",
           "CLI receives a kp_… token → ~/.kprompt/credentials.yaml (mode 0600)",
         ],
@@ -1618,7 +1622,7 @@ kprompt whoami           # confirm org + member`,
       {
         type: "ul",
         items: [
-          "Open app.kprompt.ai/run",
+          "Open /run in your self-hosted Team app",
           "Enter the prompt (for example deploy redis), optional namespace and context hint",
           "Pick approve_mode: plan_only (never apply), require_approve (pause for Approve/Deny), or auto_if_policy_allows (still subject to hard denies)",
           "Queue run — status starts as queued",
@@ -1959,7 +1963,7 @@ kprompt "delete deployment redis" -n payments
       },
       {
         type: "p",
-        text: "When enrolled, each plan also best-effort pushes a planned, denied, or applied audit event to the control plane. Disable it with KPROMPT_DISABLE_AUDIT=1.",
+        text: "When enrolled, each plan also best-effort pushes a planned, denied, or applied audit event to your self-hosted Team API. Disable it with KPROMPT_DISABLE_AUDIT=1.",
         links: [{ label: "Team enrollment", href: "/docs/team" }],
       },
       {
@@ -3063,7 +3067,7 @@ args = ["mcp", "serve"]`,
         type: "ul",
         items: [
           "Optional --memory discovers Redis/Kafka/Postgres-style deps from Services/Deployments",
-          "Stores facts locally (~/.config/kprompt/memory) or in-cluster ConfigMap — never uploaded to api.kprompt.ai by default",
+          "Stores facts locally (~/.config/kprompt/memory) or in-cluster ConfigMap — never uploaded to any Team API by default",
           "Relevant facts inject into AgentContext for the analyzer",
           "Optional --patterns learns signatures and boosts confidence on “seen before” (never mutates)",
           "Optional --autopilot-propose emits allowlisted AutopilotProposal (propose-only; ADR-0015)",
@@ -3250,7 +3254,7 @@ kprompt agent run -n payments --analyze --health --heuristic`,
           "Proactive local watch (opt-in laptop): signal → “latency up; investigate?” — never auto-mutate",
           "Local remember / session digests (facts stay on your machine by default)",
           "Multi-cluster: richer org registry metadata without uploading kubeconfig (contexts inventory + read fan-out already ship)",
-          "Team web polish on app.kprompt.ai (policy, audit, Insights) — CLI stays free; nothing to buy today",
+          "Self-hosted Team web polish (policy, audit, Insights) — Team is self-hosted only; CLI stays free; nothing to buy",
           "Workflow recipe packs (harden production, Ingress → Gateway API) as curated plan chains",
           "Sandbox / chaos / capacity what-if Simulation lab (today’s Simulation MVP stays change preview)",
           "Interactive Team topology / timeline viewers beyond CLI artifacts",

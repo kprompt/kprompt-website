@@ -269,7 +269,7 @@ kprompt agent run -n payments --emit-initial --analyze --fetch-logs --heuristic`
       items: [
         "Not an Azure Marketplace app or managed “kprompt on Azure” control plane",
         "Not an AKS / ACA / Arc cluster provisioner",
-        "Not uploading kubeconfigs to api.kprompt.ai",
+        "Not uploading kubeconfigs to any Team API",
         "Not Entra ID token exchange for LLM BYOK by default (API key / gateway today)",
         "Not reading Azure Key Vault for LLM keys by default — env / K8s Secret",
         "Not silent remediations from the in-cluster agent",
