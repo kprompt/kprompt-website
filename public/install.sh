@@ -5,7 +5,7 @@
 #   curl -fsSL https://cdn.jsdelivr.net/gh/kprompt/kprompt@main/install/install.sh | bash
 #
 # Optional:
-#   KPROMPT_VERSION=v0.3.0
+#   KPROMPT_VERSION=v0.9.0
 #   KPROMPT_INSTALL_DIR=/usr/local/bin   # system-wide (often needs: sudo bash)
 set -euo pipefail
 
@@ -29,7 +29,7 @@ esac
 if [[ -n "${KPROMPT_VERSION:-}" ]]; then
   tag="$KPROMPT_VERSION"
 else
-  tag="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -1 || true)"
+  tag="$(curl -fsSL --proto '=https' --tlsv1.2 "https://api.github.com/repos/${REPO}/releases/latest" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -1 || true)"
 fi
 
 if [[ -z "$tag" ]]; then
@@ -45,11 +45,34 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 echo "Downloading ${url}"
-if ! curl -fL "$url" -o "${tmp}/${asset}"; then
+if ! curl -fL --proto '=https' --tlsv1.2 "$url" -o "${tmp}/${asset}"; then
   echo "Failed to download ${url}" >&2
   echo "Check releases: https://github.com/${REPO}/releases" >&2
   exit 1
 fi
+
+sums_url="https://github.com/${REPO}/releases/download/${tag}/checksums.txt"
+if ! curl -fsSL --proto '=https' --tlsv1.2 "$sums_url" -o "${tmp}/checksums.txt"; then
+  echo "Failed to download ${sums_url} — refusing to install an unverified binary." >&2
+  exit 1
+fi
+want="$(awk -v a="$asset" '$2 == a || $2 == "*"a {print $1}' "${tmp}/checksums.txt" | head -1)"
+if [[ -z "$want" ]]; then
+  echo "No checksum for ${asset} in checksums.txt — refusing to install." >&2
+  exit 1
+fi
+if command -v sha256sum >/dev/null 2>&1; then
+  got="$(sha256sum "${tmp}/${asset}" | awk '{print $1}')"
+else
+  got="$(shasum -a 256 "${tmp}/${asset}" | awk '{print $1}')"
+fi
+if [[ "$got" != "$want" ]]; then
+  echo "Checksum mismatch for ${asset}" >&2
+  echo "  expected ${want}" >&2
+  echo "  got      ${got}" >&2
+  exit 1
+fi
+echo "Verified sha256 ${got}"
 
 tar -xzf "${tmp}/${asset}" -C "$tmp"
 bin_path="$(find "$tmp" -type f -name "$BIN" | head -1)"
