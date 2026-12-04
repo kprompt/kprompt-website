@@ -6,7 +6,7 @@ import { withOgCacheBust } from "@/lib/og-brand";
 export function blogIndexMetadata(): Metadata {
   const url = `${SITE.url}/blog`;
   const description =
-    "Updates, design notes, and release news from the kprompt team — The AI Runtime for Kubernetes.";
+    "Updates, design notes, and release news from the kprompt team — the safety gate between AI agents and Kubernetes.";
   return {
     title: "Blog",
     description,

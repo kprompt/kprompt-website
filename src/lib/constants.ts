@@ -13,9 +13,9 @@ export const SITE = {
   releases: "https://github.com/kprompt/kprompt/releases",
   /** Canonical site URL used for metadata, OG, and install CTA. */
   url: LIVE_ORIGIN,
-  tagline: "The AI Runtime for Kubernetes",
+  tagline: "The safety gate between AI agents and Kubernetes",
   description:
-    "AI-powered runtime that understands your Kubernetes environment — turn intent into context-aware operations, investigations, and recommendations. Optional always-on Observe agent. Plan before apply. Open-source CLI. Experimental.",
+    "Let Claude Code, Codex, or Cursor work on your cluster through a read/plan-only MCP server: agents read, investigate, and plan; only a human applies. Typed PlanResult, hard-denied wipes, open-source CLI with an optional Observe agent. Experimental.",
   github: "https://github.com/kprompt/kprompt",
   /** Product account on X. */
   twitter: "https://x.com/kpromptai",

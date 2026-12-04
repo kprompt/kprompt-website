@@ -169,6 +169,7 @@ export function buildLlmsFullText(): string {
     "",
     "## Positioning (honest)",
     "",
+    "- Lead line: the safety gate between AI agents and Kubernetes — Claude Code / Codex / Cursor read and plan over MCP (no apply tool); only a human applies. kprompt gates only what goes through kprompt; users should also deny direct kubectl/helm mutations in the agent.",
     "- Category: AI Runtime for Kubernetes — understands your environment; turns intent into operate / investigate / recommend with plan-before-apply. Triangle hub (Runtime vs Gateway vs Platform): https://kprompt.ai/blog/ai-runtime-vs-ai-gateway-vs-agent-platform",
     "- Experienced engineers are a target: augment expertise by reducing context you must gather manually.",
     "- Investigation/AI SRE packs and Observe are capability lanes — not the entire product.",

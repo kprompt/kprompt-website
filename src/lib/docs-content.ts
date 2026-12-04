@@ -2615,11 +2615,11 @@ echo "$json" | jq -e '.risk.level != "high"'`,
   mcp: {
     title: "MCP",
     description:
-      "kprompt mcp serve — read/plan-only Model Context Protocol tools for IDE assistants. Mutations return PlanResult JSON and never auto-apply.",
+      "Connect Claude Code, Codex, or Cursor to kprompt mcp serve — the agent gate: read/plan-only MCP tools, mutations return PlanResult JSON, only a human applies.",
     blocks: [
       {
         type: "p",
-        text: "kprompt mcp serve exposes kprompt to IDE assistants (Cursor, Claude Desktop, Windsurf, …) as a read/plan-only Model Context Protocol tool provider. kprompt here is an MCP tool provider, not an agent platform. Mutating prompts return a typed PlanResult and stop — the MCP surface never applies a change to the cluster. Approval stays a human action you run yourself (kprompt \"…\" --approve in your own terminal).",
+        text: "kprompt mcp serve puts kprompt between your AI agent and your Kubernetes cluster. Coding agents (Claude Code, Codex, Cursor) and assistants (Claude Desktop, Windsurf, …) connect to it as a read/plan-only Model Context Protocol tool provider. The agent gets read and root-cause tools; when it wants to change something it gets a typed PlanResult and stops — the MCP surface never applies a change to the cluster. Applying is a human action you run yourself (kprompt \"…\" --approve in your own terminal). kprompt is an MCP tool provider, not an agent platform: keep the agent you already use.",
         links: [
           {
             label: "Positioning post",
@@ -2704,11 +2704,11 @@ echo "$json" | jq -e '.risk.level != "high"'`,
       },
       {
         type: "h2",
-        text: "Bridge story: IDE plan → CLI apply",
+        text: "Bridge story: agent plan → human apply",
       },
       {
         type: "p",
-        text: "One contract, two surfaces — same typed PlanResult. Use Cursor / Claude Desktop MCP for read and plan; apply stays a human action in a terminal you control. Never ask the assistant to “just apply it” over MCP — there is no apply tool and no --approve on the wire (ADR-0024).",
+        text: "One contract, two surfaces — same typed PlanResult. Your agent uses MCP for read and plan; apply stays a human action in a terminal you control. Never ask the agent to “just apply it” over MCP — there is no apply tool and no --approve on the wire (ADR-0024).",
         links: [
           {
             label: "ADR-0024",
@@ -2720,25 +2720,45 @@ echo "$json" | jq -e '.risk.level != "high"'`,
       {
         type: "code",
         caption: "Handoff",
-        code: `Cursor / Claude Desktop
+        code: `Claude Code / Codex / Cursor / Claude Desktop
   └─ MCP tool  kprompt.plan / kprompt.investigate / …
        └─ PlanResult JSON (risk · actions · blast radius)
             └─ you review in the IDE
-                 └─ apply out-of-band:
+                 └─ you apply out-of-band:
                       kprompt "scale api to 3" -n payments --approve
                       # or: kprompt history rerun N --approve`,
       },
       {
         type: "ul",
         items: [
-          "Do in the IDE (MCP): kprompt.read / investigate / why / timeline / impact / plan / doctor / tools",
+          "Do in the agent (MCP): kprompt.read / investigate / why / timeline / impact / plan / doctor / tools",
           "Do in the CLI: the same prompts without MCP, plus kprompt \"…\" --approve after you trust the shape",
           "VS Code PlanResult extension uses the same handoff — review in IDE, approve via local CLI",
         ],
       },
       {
         type: "h2",
-        text: "Editor configuration",
+        text: "Agent configuration",
+      },
+      {
+        type: "h3",
+        text: "Claude Code",
+      },
+      {
+        type: "code",
+        caption: "Add --scope project to share it through the repo's .mcp.json",
+        code: "claude mcp add kprompt -- kprompt mcp serve",
+      },
+      {
+        type: "h3",
+        text: "Codex",
+      },
+      {
+        type: "code",
+        caption: "~/.codex/config.toml",
+        code: `[mcp_servers.kprompt]
+command = "kprompt"
+args = ["mcp", "serve"]`,
       },
       {
         type: "h3",
@@ -2774,8 +2794,31 @@ echo "$json" | jq -e '.risk.level != "high"'`,
       },
       {
         type: "p",
-        text: "Use an absolute path to the kprompt binary if it is not on the editor’s PATH.",
+        text: "Use an absolute path to the kprompt binary if it is not on the agent’s PATH.",
         links: [{ label: "Install", href: "/docs/install" }],
+      },
+      {
+        type: "h2",
+        text: "Close the side door",
+      },
+      {
+        type: "p",
+        text: "kprompt only gates what goes through kprompt. An agent that also has a shell and a writable kubeconfig can still run kubectl delete directly. Deny shell mutations in the agent, and give the agent a read-only kubeconfig — bind its credentials to a read-only RBAC role and keep the write-capable context for your own terminal. kprompt honors kubeconfig RBAC; it never widens it.",
+        links: [{ label: "Multi-cluster aliases", href: "/docs/multi-cluster" }],
+      },
+      {
+        type: "code",
+        caption: "Claude Code example — .claude/settings.json",
+        code: `{
+  "permissions": {
+    "deny": [
+      "Bash(kubectl apply:*)", "Bash(kubectl delete:*)", "Bash(kubectl patch:*)",
+      "Bash(kubectl scale:*)", "Bash(kubectl edit:*)", "Bash(kubectl replace:*)",
+      "Bash(kubectl rollout:*)", "Bash(helm install:*)", "Bash(helm upgrade:*)",
+      "Bash(helm uninstall:*)", "Bash(kprompt * --approve*)"
+    ]
+  }
+}`,
       },
       {
         type: "h2",
@@ -2784,6 +2827,7 @@ echo "$json" | jq -e '.risk.level != "high"'`,
       {
         type: "ul",
         items: [
+          "Read/plan only — every tool is non-mutating; kprompt.plan returns a PlanResult and stops",
           "No remote auto-apply — the server never executes a mutation; --approve is not reachable over MCP",
           "Hard-denies intact — wipe-class / namespace-delete intents are refused regardless of caller",
           "Local trust — stdio transport is scoped to the operator who launched the editor; there is no network listener by default",

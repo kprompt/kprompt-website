@@ -1,16 +1,18 @@
 # AGENTS.md — kprompt-website
 
-Public marketing site for [kprompt](https://kprompt.ai) — **The AI Runtime for Kubernetes**. Next.js 15 (App Router, Turbopack) + TypeScript + Tailwind + shadcn/radix. Also hosts product docs under `/docs`.
+Public marketing site for [kprompt](https://kprompt.ai) — **the safety gate between AI agents and Kubernetes**. Next.js 15 (App Router, Turbopack) + TypeScript + Tailwind + shadcn/radix. Also hosts product docs under `/docs`.
 
 Product direction and positioning live in the private `kprompt-architecture` repo ([VISION.md], [WEBSITE-SYSTEM-PROMPT.md]) — do not invent conflicting product claims here.
 
 ## Product DNA (do not contradict)
 
-- Category: **The AI Runtime for Kubernetes** — never position as a generic AI chatbot or compare against ChatGPT.
+- Lead line: **The safety gate between AI agents and Kubernetes** — always paired with "Agents read, investigate, and plan. Only a human applies." (ADR-0026).
+- Category underneath: **The AI Runtime for Kubernetes** — never position as a generic AI chatbot or compare against ChatGPT.
+- Never claim kprompt blocks an agent's shell. Wherever agent setup is shown, include the side-door note (deny direct kubectl/helm mutations in the agent, prefer a read-only kubeconfig).
 - **Ban-list:** never “Cursor for Kubernetes/infra,” never “ChatGPT for kubectl” (private architecture analogy only). Prefer plan-before-apply / PlanResult framing.
 - Lead with the loop (Observe -> Reason -> Plan -> Validate -> Approve -> Execute -> Learn) and trust/safety as the product.
 - Honesty: only claim shipped surfaces as shipped; label MVP; roadmap uses "Building next" not fake dates; never "AI auto-fixes everything."
-- Primary try CTA: `kprompt demo` → `make magic-moment` (not the advanced `walkthrough`).
+- Primary try CTA: `kprompt demo` → `make magic-moment` (not the advanced `walkthrough`). "Use it for real" CTA: connect your agent (`/docs/mcp`).
 
 ## Layout
 
