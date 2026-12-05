@@ -616,6 +616,7 @@ kprompt history rerun 3 --approve`,
           ["drift", '"check cluster drift"', "Read-only GitOps sync/health vs live (RiskLow)"],
           ["learn", '"learn my cluster"', "Detect tools; save local profile (RiskLow)"],
           ["audit / cleanup / search / score", '"score my cluster"', "Hygiene, orphans, inventory search, scorecard"],
+          ["crypto", '"crypto audit"', "TLS / key exchange / certificate inventory, post-quantum readiness; approve-gated cert-manager and Istio STRICT plans"],
           ["logs", '"logs payment-api"', "Tail"],
           ["describe", '"describe payment-api"', "Compact describe"],
           ["Helm install / upgrade", '"install redis"', "Template and dry-run preview before approval"],
@@ -1793,7 +1794,7 @@ kprompt --context kind-kprompt-demo "list pods" -n default
       },
       {
         type: "p",
-        text: "Every mutating plan is risk-evaluated before apply. On a TTY, kprompt asks y/N unless you pass --approve. Read-only intents (get, list, explain, investigate, why, timeline, impact, audit, cleanup, search, score, architecture, learn, drift, logs, describe, performance, trace, dashboard, optimize, graph, Istio traffic, GitOps status) do not require approval.",
+        text: "Every mutating plan is risk-evaluated before apply. On a TTY, kprompt asks y/N unless you pass --approve. Read-only intents (get, list, explain, investigate, why, timeline, impact, audit, cleanup, search, score, architecture, learn, drift, logs, describe, performance, trace, dashboard, optimize, graph, crypto inventory, Istio traffic, GitOps status) do not require approval. Follow-up plans those reports offer (audit hardening, crypto migrations) are separate mutating plans and do.",
       },
       {
         type: "h2",
@@ -2613,6 +2614,94 @@ echo "$json" | jq -e '[.plan.actions[].op] | index("delete") | not'
 
 # High-risk gate
 echo "$json" | jq -e '.risk.level != "high"'`,
+      },
+    ],
+  },
+  crypto: {
+    title: "Crypto inventory",
+    description:
+      "kprompt crypto audit: a read-only inventory of TLS versions, key exchange (hybrid ML-KEM or classical), certificate keys and lifetimes, mesh mTLS and encryption at rest, plus approve-gated migration plans. No quantum-safe claims.",
+    blocks: [
+      {
+        type: "p",
+        text: "crypto answers one question for a single cluster: which TLS versions, key exchanges and certificate keys are we running, and what expires soon? It returns an Investigation with Crypto.* findings. The scan never mutates and never reads private keys: only the public tls.crt of each Secret is parsed. Experimental, like the rest of kprompt.",
+      },
+      {
+        type: "code",
+        code: `kprompt "crypto audit"                         # cluster-wide (default)
+kprompt "crypto audit payments namespace"      # one namespace
+kprompt "post-quantum readiness" -o json       # Investigation JSON for CI / jq
+kprompt "expiring certificates" -n payments
+kprompt "crypto audit" --probe                 # also handshake with edge endpoints`,
+      },
+      {
+        type: "p",
+        text: "It does not claim \"quantum-safe\". The step you can take today is hybrid ML-KEM key exchange in TLS 1.3 (X25519MLKEM768, the default in Go 1.24+ and recent OpenSSL), which protects recorded traffic against later decryption. Post-quantum certificates (ML-DSA) are not issued by public or internal CAs for this use yet, so certificate keys are reported as inventory only.",
+      },
+      {
+        type: "h2",
+        text: "What it reads",
+      },
+      {
+        type: "table",
+        headers: ["Area", "Examples of findings"],
+        rows: [
+          ["API server TLS (handshake from kprompt)", "TLS 1.2 only, classical key exchange, serving cert expiry"],
+          ["kubeconfig client cert", "Valid for more than 366 days, near expiry"],
+          ["cert-manager Certificates", "Duration over 90 days, rotationPolicy: Never"],
+          ["TLS Secrets (tls.crt only)", "Expired / < 30 days, RSA under 2048 bits, not renewed by cert-manager"],
+          ["Ingress / Gateway API", "Hosts without TLS, plaintext-only Gateways, ingress-nginx in use (retired) or allowing TLS 1.0/1.1"],
+          ["Istio / Linkerd", "PERMISSIVE or DISABLE mTLS, mesh default not STRICT, issuer / trust anchor expiry"],
+          ["etcd encryption at rest", "kube-apiserver without --encryption-provider-config"],
+          ["Trivy Operator reports", "CVEs in OpenSSL, GnuTLS, Go crypto, Bouncy Castle and other crypto libraries"],
+        ],
+      },
+      {
+        type: "p",
+        text: "What kprompt cannot see is listed under degraded instead of guessed: for example encryption at rest on EKS, GKE and AKS (the API server pods are not visible), or image libraries when no Trivy Operator reports exist. Missing RBAC does the same; the scan keeps going.",
+      },
+      {
+        type: "h2",
+        text: "--probe: edge handshakes (opt-in)",
+      },
+      {
+        type: "p",
+        text: "With --probe, kprompt completes one TLS handshake with each edge endpoint (Ingress TLS hosts, Gateway HTTPS/TLS listeners, LoadBalancer Services on 443/8443 or a port named https/tls) and reports the negotiated version, key exchange and certificate. Connections come from your machine; at most 25 endpoints, 4 s each, no application data. Certificate verification stays on: an untrusted certificate is reported as \"not trusted here\", not skipped. In-cluster ClusterIP Services are not probed.",
+      },
+      {
+        type: "h2",
+        text: "Migration plans (approve-gated)",
+      },
+      {
+        type: "p",
+        text: "In a terminal, after the report, kprompt offers each supported change as its own plan: diff, safety check, your approval, then a merge patch and a read-back of the patched fields. Declining one plan moves on to the next.",
+      },
+      {
+        type: "table",
+        headers: ["Finding", "Plan", "Risk"],
+        rows: [
+          ["Long-lived cert-manager Certificate", "spec.duration → 90 days; renewBefore → 30 days when set longer", "medium"],
+          ["Key reused on renewal", "spec.privateKey.rotationPolicy → Always", "medium"],
+          ["Istio PeerAuthentication PERMISSIVE", "spec.mtls.mode → STRICT, one plan per object", "high: callers without a sidecar are refused"],
+        ],
+      },
+      {
+        type: "ul",
+        items: [
+          "The safety layer allows this merge patch only on those kinds and fields, only towards the safer value, on one named object, and never removes a field.",
+          "Not patched, guidance only: Certificates generated from an Ingress or Gateway, the mesh-wide Istio default, DISABLE modes, ingress-nginx, and edge TLS version / key-exchange policy.",
+          "If the object lives in Git or Helm, change it there too, or GitOps will revert the patch.",
+          "-o json and the MCP tool stay read-only: no plan is offered or applied.",
+        ],
+      },
+      {
+        type: "h2",
+        text: "For agents (MCP)",
+      },
+      {
+        type: "p",
+        text: "kprompt.crypto exposes the same inventory to agents over MCP, read-only, with optional namespace and probe arguments. Agents read, investigate, and plan. Only a human applies. kprompt gates what goes through kprompt; also deny direct kubectl/helm mutations in the agent and prefer a read-only kubeconfig.",
+        links: [{ label: "MCP setup", href: "/docs/mcp" }],
       },
     ],
   },

@@ -25,6 +25,7 @@ export const DOCS_FULL_INDEX = [
   { href: "/docs/team", key: "team" },
   { href: "/docs/runs", key: "runs" },
   { href: "/docs/safety", key: "safety" },
+  { href: "/docs/crypto", key: "crypto" },
   { href: "/docs/providers", key: "providers" },
   { href: "/docs/init", key: "init" },
   { href: "/docs/demo", key: "demo" },

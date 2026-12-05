@@ -28,6 +28,7 @@ export const DOCS_NAV_SECTIONS: DocsNavSection[] = [
     items: [
       { href: "/docs/commands", label: "Commands" },
       { href: "/docs/safety", label: "Safety" },
+      { href: "/docs/crypto", label: "Crypto inventory" },
       { href: "/docs/providers", label: "Providers" },
       { href: "/docs/themes", label: "Themes" },
       { href: "/docs/ci", label: "CI / JSON" },
