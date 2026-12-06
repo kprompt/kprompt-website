@@ -118,6 +118,8 @@ Apply this plan? [y/N]:`,
         ["Long-lived cert-manager Certificate", "duration 90 days; renewBefore 30 days when it was set longer", "medium"],
         ["Private key reused on renewal", "rotationPolicy: Always", "medium"],
         ["Istio PeerAuthentication PERMISSIVE", "mode STRICT, one plan per object", "high: callers without a sidecar are refused"],
+        ["Envoy Gateway accepts TLS 1.2", "ClientTrafficPolicy tls.minVersion \"1.3\"", "high: TLS 1.2-only clients are refused"],
+        ["Envoy proxy can do hybrid but does not offer it", "tls.ecdhCurves with X25519MLKEM768 first, classical groups kept", "medium"],
       ],
     },
     {
@@ -126,7 +128,7 @@ Apply this plan? [y/N]:`,
     },
     {
       type: "p",
-      text: "Not shipped yet: plans for edge TLS policy (TLS 1.3 minimum, X25519MLKEM768 first). They depend on the Gateway implementation and on whether the proxy's TLS library supports ML-KEM, so for now those findings come with guidance only.",
+      text: "For the edge, the first target is Envoy Gateway. The key-exchange plan has a precondition: kprompt reads the Envoy version from the Gateway's proxy pods. Envoy 1.40 and later already offer X25519MLKEM768 by default, so there is nothing to change; on Envoy 1.39, which can negotiate it but does not offer it, kprompt proposes putting it first and keeping the classical groups as fallbacks. Older or unreadable versions get guidance, not a plan. TLS policy on other edge proxies is guidance only for now.",
     },
     {
       type: "h2",

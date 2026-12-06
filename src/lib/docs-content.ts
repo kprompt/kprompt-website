@@ -2683,13 +2683,19 @@ kprompt "crypto audit" --probe                 # also handshake with edge endpoi
           ["Long-lived cert-manager Certificate", "spec.duration → 90 days; renewBefore → 30 days when set longer", "medium"],
           ["Key reused on renewal", "spec.privateKey.rotationPolicy → Always", "medium"],
           ["Istio PeerAuthentication PERMISSIVE", "spec.mtls.mode → STRICT, one plan per object", "high: callers without a sidecar are refused"],
+          ["Envoy Gateway Gateway accepts TLS 1.2", "ClientTrafficPolicy spec.tls.minVersion → \"1.3\"", "high: TLS 1.2-only clients are refused"],
+          ["Envoy Gateway proxy does not offer hybrid key exchange", "ClientTrafficPolicy spec.tls.ecdhCurves → X25519MLKEM768 first, classical groups kept", "medium"],
         ],
+      },
+      {
+        type: "p",
+        text: "Envoy Gateway plans patch the Gateway-wide ClientTrafficPolicy, or create kprompt-tls-<gateway> when there is none. The key-exchange plan needs proof the proxy can do it: kprompt reads the Envoy image of the Gateway's proxy pods and offers the plan only on Envoy 1.39, which can negotiate X25519MLKEM768 but does not offer it by default. Envoy 1.40+ (Envoy Gateway v1.10) already offers it; older or unreadable versions get guidance instead. Listener-level or label-selected policies also get guidance, because kprompt cannot tell which one wins.",
       },
       {
         type: "ul",
         items: [
           "The safety layer allows this merge patch only on those kinds and fields, only towards the safer value, on one named object, and never removes a field.",
-          "Not patched, guidance only: Certificates generated from an Ingress or Gateway, the mesh-wide Istio default, DISABLE modes, ingress-nginx, and edge TLS version / key-exchange policy.",
+          "Not patched, guidance only: Certificates generated from an Ingress or Gateway, the mesh-wide Istio default, DISABLE modes, ingress-nginx, and TLS policy on other edge proxies.",
           "If the object lives in Git or Helm, change it there too, or GitOps will revert the patch.",
           "-o json and the MCP tool stay read-only: no plan is offered or applied.",
         ],
