@@ -1,7 +1,7 @@
 const LIVE_ORIGIN = "https://kprompt.ai";
 
 /** Single source of truth for the released CLI version referenced across metadata. */
-const CLI_VERSION = "1.1.0";
+const CLI_VERSION = "1.2.0";
 
 export const SITE = {
   name: "kprompt",

@@ -6,7 +6,7 @@ const post: BlogPost = {
   title: "Crypto agility for Kubernetes, gated",
   description:
     "A read-only inventory of the TLS versions, key exchanges and certificates a cluster runs, what you can change today (hybrid ML-KEM key exchange, short-lived certificates, strict mTLS), and how kprompt turns the safe changes into plans a human approves.",
-  publishedAt: "2026-12-05",
+  publishedAt: "2026-12-06",
   author: MUHTALIP_DEDE,
   tags: ["kubernetes", "security", "tls", "cert-manager", "istio", "sre", "platform engineering"],
   keywords: [
