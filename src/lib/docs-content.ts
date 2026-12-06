@@ -616,7 +616,7 @@ kprompt history rerun 3 --approve`,
           ["drift", '"check cluster drift"', "Read-only GitOps sync/health vs live (RiskLow)"],
           ["learn", '"learn my cluster"', "Detect tools; save local profile (RiskLow)"],
           ["audit / cleanup / search / score", '"score my cluster"', "Hygiene, orphans, inventory search, scorecard"],
-          ["crypto", '"crypto audit"', "TLS / key exchange / certificate inventory, post-quantum readiness; approve-gated cert-manager and Istio STRICT plans"],
+          ["crypto", '"crypto audit"', "TLS / key exchange / certificate inventory, post-quantum readiness; approve-gated cert-manager, Istio STRICT and edge TLS 1.3 / hybrid key-exchange plans"],
           ["logs", '"logs payment-api"', "Tail"],
           ["describe", '"describe payment-api"', "Compact describe"],
           ["Helm install / upgrade", '"install redis"', "Template and dry-run preview before approval"],
@@ -2651,6 +2651,7 @@ kprompt "crypto audit" --probe                 # also handshake with edge endpoi
           ["cert-manager Certificates", "Duration over 90 days, rotationPolicy: Never"],
           ["TLS Secrets (tls.crt only)", "Expired / < 30 days, RSA under 2048 bits, not renewed by cert-manager"],
           ["Ingress / Gateway API", "Hosts without TLS, plaintext-only Gateways, ingress-nginx in use (retired) or allowing TLS 1.0/1.1"],
+          ["Istio Gateway (networking.istio.io)", "Servers accepting TLS 1.0/1.1 or 1.2 (with meshConfig.tlsDefaults), no X25519MLKEM768 in the curve list"],
           ["Istio / Linkerd", "PERMISSIVE or DISABLE mTLS, mesh default not STRICT, issuer / trust anchor expiry"],
           ["etcd encryption at rest", "kube-apiserver without --encryption-provider-config"],
           ["Trivy Operator reports", "CVEs in OpenSSL, GnuTLS, Go crypto, Bouncy Castle and other crypto libraries"],
@@ -2674,7 +2675,7 @@ kprompt "crypto audit" --probe                 # also handshake with edge endpoi
       },
       {
         type: "p",
-        text: "In a terminal, after the report, kprompt offers each supported change as its own plan: diff, safety check, your approval, then a merge patch and a read-back of the patched fields. Declining one plan moves on to the next.",
+        text: "In a terminal, after the report, kprompt offers each supported change as its own plan: diff, safety check, your approval, then a merge patch (a JSON patch for Istio Gateway servers) and a read-back of the patched fields. Declining one plan moves on to the next.",
       },
       {
         type: "table",
@@ -2685,6 +2686,8 @@ kprompt "crypto audit" --probe                 # also handshake with edge endpoi
           ["Istio PeerAuthentication PERMISSIVE", "spec.mtls.mode → STRICT, one plan per object", "high: callers without a sidecar are refused"],
           ["Envoy Gateway Gateway accepts TLS 1.2", "ClientTrafficPolicy spec.tls.minVersion → \"1.3\"", "high: TLS 1.2-only clients are refused"],
           ["Envoy Gateway proxy does not offer hybrid key exchange", "ClientTrafficPolicy spec.tls.ecdhCurves → X25519MLKEM768 first, classical groups kept", "medium"],
+          ["Istio Gateway server accepts TLS 1.2", "spec.servers[i].tls.minProtocolVersion → TLSV1_3", "high: TLS 1.2-only clients are refused"],
+          ["Istio Gateway server does not offer hybrid key exchange", "spec.servers[i].tls.ecdhCurves → X25519MLKEM768 first, classical groups kept (Istio 1.32+)", "medium"],
         ],
       },
       {
@@ -2692,10 +2695,14 @@ kprompt "crypto audit" --probe                 # also handshake with edge endpoi
         text: "Envoy Gateway plans patch the Gateway-wide ClientTrafficPolicy, or create kprompt-tls-<gateway> when there is none. The key-exchange plan needs proof the proxy can do it: kprompt reads the Envoy image of the Gateway's proxy pods and offers the plan only on Envoy 1.39, which can negotiate X25519MLKEM768 but does not offer it by default. Envoy 1.40+ (Envoy Gateway v1.10) already offers it; older or unreadable versions get guidance instead. Listener-level or label-selected policies also get guidance, because kprompt cannot tell which one wins.",
       },
       {
+        type: "p",
+        text: "Istio Gateway plans patch only the servers that terminate TLS (SIMPLE, MUTUAL, OPTIONAL_MUTUAL). Servers are a list, so kprompt uses a JSON patch that first tests each server's port and TLS mode: if the Gateway changed since the scan, the API server rejects the whole patch instead of changing the wrong server. Per-server ecdhCurves first ships in Istio 1.32, so the key-exchange plan is offered only when istiod and the gateway proxy images are both 1.32 or later. Older Istio gets guidance to set meshConfig.tlsDefaults.ecdhCurves instead; an unreadable version gets an info note. --probe does not cover Istio Gateway servers yet: check with openssl s_client -groups X25519MLKEM768 (OpenSSL 3.5+).",
+      },
+      {
         type: "ul",
         items: [
-          "The safety layer allows this merge patch only on those kinds and fields, only towards the safer value, on one named object, and never removes a field.",
-          "Not patched, guidance only: Certificates generated from an Ingress or Gateway, the mesh-wide Istio default, DISABLE modes, ingress-nginx, and TLS policy on other edge proxies.",
+          "The safety layer allows these patches only on those kinds and fields, only towards the safer value, on one named object, and never removes a field. The JSON patch is limited to Istio Gateway server TLS fields, on servers pinned by test operations.",
+          "Not patched, guidance only: Certificates generated from an Ingress or Gateway, the mesh-wide Istio default and meshConfig.tlsDefaults, DISABLE modes, Gateway API Gateways run by Istio, ingress-nginx, and TLS policy on other edge proxies.",
           "If the object lives in Git or Helm, change it there too, or GitOps will revert the patch.",
           "-o json and the MCP tool stay read-only: no plan is offered or applied.",
         ],
