@@ -2652,6 +2652,7 @@ kprompt "crypto audit" --probe                 # also handshake with edge endpoi
           ["TLS Secrets (tls.crt only)", "Expired / < 30 days, RSA under 2048 bits, not renewed by cert-manager"],
           ["Ingress / Gateway API", "Hosts without TLS, plaintext-only Gateways, ingress-nginx in use (retired) or allowing TLS 1.0/1.1"],
           ["Istio Gateway (networking.istio.io)", "Servers accepting TLS 1.0/1.1 or 1.2 (with meshConfig.tlsDefaults), no X25519MLKEM768 in the curve list"],
+          ["Traefik TLSOption (traefik.io)", "minVersion below TLS 1.3, maxVersion below TLS 1.3, a curvePreferences list without a post-quantum group, no default TLSOption"],
           ["Istio / Linkerd", "PERMISSIVE or DISABLE mTLS, mesh default not STRICT, issuer / trust anchor expiry"],
           ["etcd encryption at rest", "kube-apiserver without --encryption-provider-config"],
           ["Trivy Operator reports", "CVEs in OpenSSL, GnuTLS, Go crypto, Bouncy Castle and other crypto libraries"],
@@ -2688,6 +2689,8 @@ kprompt "crypto audit" --probe                 # also handshake with edge endpoi
           ["Envoy Gateway proxy does not offer hybrid key exchange", "ClientTrafficPolicy spec.tls.ecdhCurves → X25519MLKEM768 first, classical groups kept", "medium"],
           ["Istio Gateway server accepts TLS 1.2", "spec.servers[i].tls.minProtocolVersion → TLSV1_3", "high: TLS 1.2-only clients are refused"],
           ["Istio Gateway server does not offer hybrid key exchange", "spec.servers[i].tls.ecdhCurves → X25519MLKEM768 first, classical groups kept (Istio 1.32+)", "medium"],
+          ["Traefik TLSOption accepts TLS 1.2", "spec.minVersion → VersionTLS13", "high: TLS 1.2-only clients are refused"],
+          ["Traefik TLSOption lists only classical curves", "spec.curvePreferences → X25519MLKEM768 added, existing groups kept (Traefik v3.5.0+)", "medium"],
         ],
       },
       {
@@ -2699,10 +2702,14 @@ kprompt "crypto audit" --probe                 # also handshake with edge endpoi
         text: "Istio Gateway plans patch only the servers that terminate TLS (SIMPLE, MUTUAL, OPTIONAL_MUTUAL). Servers are a list, so kprompt uses a JSON patch that first tests each server's port and TLS mode: if the Gateway changed since the scan, the API server rejects the whole patch instead of changing the wrong server. Per-server ecdhCurves first ships in Istio 1.32, so the key-exchange plan is offered only when istiod and the gateway proxy images are both 1.32 or later. Older Istio gets guidance to set meshConfig.tlsDefaults.ecdhCurves instead; an unreadable version gets an info note. --probe does not cover Istio Gateway servers yet: check with openssl s_client -groups X25519MLKEM768 (OpenSSL 3.5+).",
       },
       {
+        type: "p",
+        text: "Traefik plans patch a TLSOption; the one named default applies to every router that names no other, and the diff says so. Traefik uses Go's TLS defaults, so kprompt reads the Traefik image of pods labelled app.kubernetes.io/name=traefik (the oldest wins). Traefik v3.4.2 and later offer X25519MLKEM768 with no setting at all, so there is nothing to patch unless curvePreferences leaves it out. Only v3.5.0 and later accept that name in curvePreferences; older versions reject the whole TLS option, so they get upgrade guidance instead of a plan. Traefik v2 or an unreadable tag is reported as unknown. kprompt does not create TLSOptions or remove fields: a missing default option or a maxVersion cap gets guidance.",
+      },
+      {
         type: "ul",
         items: [
-          "The safety layer allows these patches only on those kinds and fields, only towards the safer value, on one named object, and never removes a field. The JSON patch is limited to Istio Gateway server TLS fields, on servers pinned by test operations.",
-          "Not patched, guidance only: Certificates generated from an Ingress or Gateway, the mesh-wide Istio default and meshConfig.tlsDefaults, DISABLE modes, Gateway API Gateways run by Istio, ingress-nginx, and TLS policy on other edge proxies.",
+          "The safety layer allows these patches only on those kinds and fields, only towards the safer value, on one named object, and never removes a field. The JSON patch is limited to Istio Gateway server TLS fields, on servers pinned by test operations. On a Traefik TLSOption only minVersion and curvePreferences may change.",
+          "Not patched, guidance only: Certificates generated from an Ingress or Gateway, the mesh-wide Istio default and meshConfig.tlsDefaults, DISABLE modes, Gateway API Gateways run by Istio, Traefik maxVersion, a missing default TLSOption and file-provider TLS options, ingress-nginx, and TLS policy on other edge proxies.",
           "If the object lives in Git or Helm, change it there too, or GitOps will revert the patch.",
           "-o json and the MCP tool stay read-only: no plan is offered or applied.",
         ],
