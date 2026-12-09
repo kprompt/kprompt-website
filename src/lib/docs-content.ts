@@ -2669,7 +2669,7 @@ kprompt "crypto audit" --probe                 # also handshake with edge endpoi
       },
       {
         type: "p",
-        text: "With --probe, kprompt completes one TLS handshake with each edge endpoint (Ingress TLS hosts, Gateway HTTPS/TLS listeners, LoadBalancer Services on 443/8443 or a port named https/tls) and reports the negotiated version, key exchange and certificate. Connections come from your machine; at most 25 endpoints, 4 s each, no application data. Certificate verification stays on: an untrusted certificate is reported as \"not trusted here\", not skipped. In-cluster ClusterIP Services are not probed.",
+        text: "With --probe, kprompt completes one TLS handshake with each edge endpoint (Ingress TLS hosts, Gateway HTTPS/TLS listeners, Istio Gateway TLS servers, LoadBalancer Services on 443/8443 or a port named https/tls) and reports the negotiated version, key exchange and certificate. Connections come from your machine; at most 25 endpoints, 4 s each, no application data. Certificate verification stays on: an untrusted certificate is reported as \"not trusted here\", not skipped. In-cluster ClusterIP Services are not probed.",
       },
       {
         type: "h2",
@@ -2701,7 +2701,7 @@ kprompt "crypto audit" --probe                 # also handshake with edge endpoi
       },
       {
         type: "p",
-        text: "Istio Gateway plans patch only the servers that terminate TLS (SIMPLE, MUTUAL, OPTIONAL_MUTUAL). Servers are a list, so kprompt uses a JSON patch that first tests each server's port and TLS mode: if the Gateway changed since the scan, the API server rejects the whole patch instead of changing the wrong server. Per-server ecdhCurves first ships in Istio 1.32, so the key-exchange plan is offered only when istiod and the gateway proxy images are both 1.32 or later. Older Istio gets guidance to set meshConfig.tlsDefaults.ecdhCurves instead; an unreadable version gets an info note. --probe does not cover Istio Gateway servers yet: check with openssl s_client -groups X25519MLKEM768 (OpenSSL 3.5+).",
+        text: "Istio Gateway plans patch only the servers that terminate TLS (SIMPLE, MUTUAL, OPTIONAL_MUTUAL). Servers are a list, so kprompt uses a JSON patch that first tests each server's port and TLS mode: if the Gateway changed since the scan, the API server rejects the whole patch instead of changing the wrong server. Per-server ecdhCurves first ships in Istio 1.32, so the key-exchange plan is offered only when istiod and the gateway proxy images are both 1.32 or later. Older Istio gets guidance to set meshConfig.tlsDefaults.ecdhCurves instead; an unreadable version gets an info note. --probe also handshakes with Istio Gateway SIMPLE and OPTIONAL_MUTUAL servers: kprompt follows the Gateway selector to its pods and the LoadBalancer Service in front of them, and dials each host as SNI. MUTUAL servers are skipped because they need a client certificate.",
       },
       {
         type: "p",
