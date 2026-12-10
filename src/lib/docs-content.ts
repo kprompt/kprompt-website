@@ -2722,6 +2722,14 @@ kprompt "crypto audit" --probe                 # also handshake with edge endpoi
       },
       {
         type: "h2",
+        text: "In the scorecard",
+      },
+      {
+        type: "p",
+        text: "kprompt score runs the same inventory, without --probe, and adds crypto findings to its security dimension. They weigh less than audit findings (critical 10, high 6, medium 3, low 1, info 0) and take at most 25 points off together; findings past that stay listed as evidence. Checks that cannot run show under degraded as crypto:…, and if the inventory fails the scorecard still returns with audit-only security.",
+      },
+      {
+        type: "h2",
         text: "For agents (MCP)",
       },
       {
